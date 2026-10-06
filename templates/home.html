@@ -1,0 +1,200 @@
+{% extends 'base.html' %}
+
+<title>{% block title %} DL-Management {% endblock %}</title>
+{% load static %}
+
+{% block content %}
+
+<!--
+<style media="screen">
+
+    .glow {
+      font-size: 70px;
+      color: white;
+      text-align: center;
+      -webkit-animation: glow 1s ease-in-out infinite alternate;
+      -moz-animation: glow 1s ease-in-out infinite alternate;
+      animation: glow 1s ease-in-out infinite alternate;
+    }
+
+    @-webkit-keyframes glow {
+      from {
+        text-shadow: 0 0 10px #eeeeee, 0 0 20px #000000, 0 0 30px #000000, 0 0 40px #000000, 0 0 50px #9554b3, 0 0 60px #9554b3, 0 0 70px #9554b3;
+      }
+
+      to {
+        text-shadow: 0 0 20px #eeeeee, 0 0 30px #ff4da6, 0 0 40px #ff4da6, 0 0 50px #ff4da6, 0 0 60px #ff4da6, 0 0 70px #ff4da6, 0 0 80px #ff4da6;
+      }
+    }
+
+    table.dataTable thead {background-color: lightgray}
+
+  </style>
+-->
+
+
+<!-- header image -->
+    <div class="showcase bg-white">
+        <div class="showcase-content">
+            <br><br><br>
+            <div>
+                <!-- <p style="float: left;">
+                    <a class="btn btn-danger btn-sm" href="/admin/" role="button">
+                        ADMIN
+                    </a>
+                </p> -->
+                <!-- <h1 class="display-5 glow">DL-MANAGEMENT</h1> -->
+                <h1 class="display-1">DL-MANAGEMENT</h1>
+                <p style="float: right;">
+                    <a class="btn btn-dark btn-sm" href="/admin/" role="button">
+                        ADMIN BELÉPÉS
+                    </a>
+                </p>
+            </div>
+            <br><br>
+
+            {% if request.user.is_authenticated %}
+                <!-- <h5 class="display-5 glow"> -->
+                <h5 class="display-5">
+                    <a href="{% url 'create' %}">
+                        ÚJ FELADAT RÖGZÍTÉSE
+                        <br/>
+                        Eddigi tevékenységeid
+                    </a>
+                </h5>
+                    {% if request.user.is_superuser %}
+                        <form class="search input-group mt-5" method="GET" action="{% url 'home' %}">
+                            <input type="text" name='q' class="form-control" placeholder="task, content, profil, ugyfel...KERESEL VALAMIT ?">
+                            <button type="submit" class="searchButton"><i class="fa fa-search"></i></button>
+                            <br>
+                            {% include 'posts/messages_display.html' %}
+                        </form>
+                    {% endif %}
+            {% else %}
+                <!-- <h2 class="display-5 glow"> -->
+                <h2 class="display-5">
+                    <a href="{% url 'signup' %}">
+                        BELÉPÉS / REGISZTRÁCIÓ
+                    </a>
+                </h2>
+            {% endif %}
+
+        </div>
+    </div>
+
+
+
+
+<!-- main-body -->
+    {% if request.user.is_authenticated and request.user.is_superuser %}
+    <div class="main-content bg-white">
+		{% include 'posts/posts_list_table.html' %}
+    </div>
+    <hr>
+
+
+
+
+            <!-- <div class="container bg-info">
+                <br><br>
+                <p>
+                    <b>Osszes tevekenyseg megnevezes szerint : </b>
+                    {% for t in title_list %}
+                        {{ t }} |
+                        {# {{ t.task_name }} |  #}
+                    {% endfor %}
+                </p>
+                <br><br>
+
+                <b>Invoicemanager ugyfelei:</b>
+                <p>{{customer_list}}</p>
+                <p>
+                    <b>Osszes ugyfel megnevezes szerint : </b>
+                    {% for item in customer_list %}
+                        {{ item }} |
+                    {% endfor %}
+                </p>
+            </div> -->
+
+
+
+
+
+
+
+<!-- Paginator -->
+            <div class="container">
+{#                {% include "posts/pagination.html" with page=posts %}   #}
+            </div>
+            <br><br>
+<!-- Paginator -->
+
+    {% endif %}
+    <!-- main-body -->
+
+{% endblock %}
+
+
+
+{% block js %}
+<!--JQUERY-->
+<script src="https://ajax.googleapis.com/ajax/libs/jquery/3.3.1/jquery.min.js"></script>
+
+<!--DATATABLES-->
+<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/v/bs4/jszip-2.5.0/dt-1.10.18/af-2.3.3/b-1.5.6/b-colvis-1.5.6/b-html5-1.5.6/b-print-1.5.6/cr-1.5.0/fc-3.2.5/kt-2.5.0/r-2.2.2/rg-1.1.0/rr-1.2.4/sl-1.3.0/datatables.min.css" />
+
+<script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.36/pdfmake.min.js"></script>
+
+<script type="text/javascript" src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.36/vfs_fonts.js"></script>
+
+<script type="text/javascript" src="https://cdn.datatables.net/v/bs4/jszip-2.5.0/dt-1.10.18/af-2.3.3/b-1.5.6/b-colvis-1.5.6/b-html5-1.5.6/b-print-1.5.6/cr-1.5.0/fc-3.2.5/kt-2.5.0/r-2.2.2/rg-1.1.0/rr-1.2.4/sl-1.3.0/datatables.min.js"></script>
+
+<!--
+<link rel="stylesheet" type="text/css" href="https://cdn.datatables.net/1.10.22/css/jquery.dataTables.css">
+<script type="text/javascript" charset="utf8" src="https://cdn.datatables.net/1.10.22/js/jquery.dataTables.js"></script>
+-->
+
+<!--
+<script src="{% static 'datatables/jquery.dataTables.min.js' %}"></script>
+<script src="{% static 'datatables/dataTables.bootstrap4.min.js' %}"></script>
+
+<script src="https://unpkg.com/bootstrap-table@1.16.0/dist/bootstrap-table.min.js"></script>
+-->
+
+
+<script>
+    $(document).ready(function () {
+        $('#table_id').DataTable({
+
+            dom: 'B<"clear">lfrtip',
+
+            buttons: {
+                name: 'primary',
+                buttons: ['copy', 'csv', 'excel', 'pdf']
+            },
+
+            "order": [],
+
+            "language": {
+                "url": "http://cdn.datatables.net/plug-ins/9dcbecd42ad/i18n/Hungarian.json"
+            },
+
+            "responsive": true,
+            //"lengthMenu": false,
+            //"bLengthChange": false,
+            //"scrollX": true,
+
+        });
+    });
+</script>
+
+
+<!--BOOTSTRAP-->
+<script src="https://cdnjs.cloudflare.com/ajax/libs/popper.js/1.14.7/umd/popper.min.js" integrity="sha384-UO2eT0CpHqdSJQ6hJty5KVphtPhzWj9WO1clHTMGa3JDZwrnQq4sF86dIHNDz0W1"
+    crossorigin="anonymous"></script>
+<script src="https://stackpath.bootstrapcdn.com/bootstrap/4.3.1/js/bootstrap.min.js" integrity="sha384-JjSmVgyd0p3pXB1rRibZUAYoIIy6OrQ6VrjIEaFf/nJGzIxFDsf4x0xIM+B07jRM"
+    crossorigin="anonymous"></script>
+
+
+
+{% endblock %}

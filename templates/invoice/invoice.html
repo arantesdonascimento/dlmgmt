@@ -1,0 +1,256 @@
+{% extends 'invoice/base.html' %}
+
+{% block content %}
+
+{% if error_message %}
+
+<div class="alert alert-danger">{{ error_message }}</div>
+
+{% endif %}
+
+{% if invoice %}
+<!-- Display invoice -->
+<h2 class="text-left bg-info">
+	<strong>Szamla no: {{ invoice.id }}</strong>
+</h2>
+<hr/>
+
+
+<div class="container">
+<!-- Customer information -->
+<div class="row">
+	<div class="col-xs-12 col-md-3">
+		<form method="POST" action="{% url 'invoicemanager:update_invoice' invoice.id %}" name="customer">
+			{% csrf_token %}
+				<div class="form-group">
+					<label for="">
+						Ugyfel:
+					</label>
+					<h4 class="form-control-static">
+						<a href="{% url 'invoicemanager:customer' invoice.customer.id %}">
+							{{ invoice.customer }}
+						</a>
+					</h4>
+				</div>
+				<div class="form-group">
+					<label for="">Datum:</label>
+						<input type="text" class="form-control" name="date" id="invoicedate" value="{{ invoice.date|date:"SHORT_DATE_FORMAT" }}">
+					<script type="text/javascript">
+							$(function () {
+								$('#invoicedate').datepicker({
+									todayBtn: "linked",
+									orientation: "bottom left",
+									autoclose: true
+								});
+							});
+					</script>
+				</div>
+				<div class="form-group">
+					<label for="">Status:</label>
+						<select name="status" class="form-control">
+							<option value="Draft" {% if invoice.draft %}selected{% endif %}>Piszkozat</option>
+							<option value="Paid" {% if invoice.paid %}selected{% endif %}>Kifizetve</option>
+							<option value="Unpaid" {% if invoice.unpaid %}selected{% endif %}>Tartozas</option>
+						</select>
+				</div>
+				<div class="form-group" style="float: right;">
+					<input type="submit" value="Mentes" class="btn btn-xs btn-primary">
+					<a href="{% url 'invoicemanager:print_invoice' invoice.id %}" target="_new" class="btn btn-xs btn-warning">Nyomtatasi kep</a>
+				</div>
+		</form>
+		<br/><br/><br/>
+<!-- END Customer information -->
+
+		<form action="{% url 'invoicemanager:upload_invoice_attachment' invoice.id %}" method="POST" enctype="multipart/form-data">
+			{% csrf_token %}
+				<div>Csatolmany</div>
+				<table class="table table-hover">
+					<tr>
+						<th>File</th>
+						<th class="text-right">Actions</th>
+					</tr>
+					{% for attachment in invoice.invoiceattachment_set.all %}
+					<tr>
+						<td><a href="{{ attachment.file.url }}">{{ attachment.displayname }}</a></td>
+						<td class="text-right">
+							<button type="button" data-toggle="modal" data-target="#confirmdelete" data-object-name="{{ attachment.displayname }}" data-delete-url="{% url 'invoicemanager:delete_invoice_attachment' invoice.id attachment.id %}" class="btn btn-xs btn-danger">Delete</button>
+						</td>
+					</tr>
+					{% endfor %}
+					<tr>
+						<td>
+							<input type="file" class="file col-sm-9" name="file" id="file" data-show-preview="false">
+						</td>
+						<td class="text-right">
+							<input type="submit" class="btn btn-xs btn-primary" value="Upload">
+						</td>
+					</tr>
+				</table>
+		</form>
+	</div>
+
+
+<!-- Invoice items -->
+	<div class="col-xs-12 col-md-9">
+		<form action="{% url 'invoicemanager:add_item' invoice.id %}" method="post">
+			{% csrf_token %}
+				<div><strong>Szamlazasi tetelek</strong></div>
+
+				<table class="table table-hover">
+					<tr>
+						<th>Item</th>
+						<th>Description</th>
+						<th>Cost (HUF)</th>
+						<th>Quantity</th>
+						<th>Total (HUF)</th>
+						<th class="text-right">Actions</th>
+					</tr>
+					{% for item in invoice.invoiceitem_set.all %}
+					<tr>
+						<td>{{ item.name }}</td>
+						<td>{{ item.description }}</td>
+						<td>{{ item.cost }}</td>
+						<td>{{ item.qty }}</td>
+						<td>{{ item.total }}</td>
+						<td class="text-right">
+							<button type="button" class="btn btn-xs btn-danger" data-toggle="modal" data-target="#confirmdelete" data-object-name="{{ item.description }}" data-delete-url="{% url 'invoicemanager:delete_item' invoice.id item.id %}">Delete</button>
+						</td>
+					</tr>
+					{% endfor %}
+					<tr>
+						<td><input type="text" name="name" class="form-control"></td>
+						<td><input type="text" name="description" class="form-control"></td>
+						<td>
+							<div class="input-group"><span class="input-group-addon">HUF</span><input type="text" name="cost" class="form-control" placeholder="0.00"/></div>
+						</td>
+						<td><input type="text" name="qty" class="form-control"></td>
+						<td>&nbsp;</td>
+						<td class="text-right">
+							<input type="submit" class="btn btn-xs btn-primary" value="Hozzaadas">
+						</td>
+					</tr>
+				</table>
+				<div class="text-right"><strong>Total: {{ invoice.total_items }} HUF </strong></div>
+		</form>
+		<br/>
+
+		<form action="{% url 'invoicemanager:add_invoice_expense' invoice.id %}" method="post">
+			{% csrf_token %}
+				<div><strong>Szamla koltsegei</strong></div>
+
+				<table class="table table-hover">
+					<tr>
+						<th>Description</th>
+						<th>Cost (HUF)</th>
+						<th>Quantity</th>
+						<th>Total (HUF)</th>
+						<th class="text-right">Actions</th>
+					</tr>
+					{% for expense in invoice.expense_set.all %}
+					<tr>
+						<td>{{ expense.description }}</td>
+						<td>{{ expense.cost }}</td>
+						<td>{{ expense.qty }}</td>
+						<td>{{ expense.total }}</td>
+						<td class="text-right">
+							<button type="button" class="btn btn-xs btn-danger" data-toggle="modal" data-target="#confirmdelete" data-object-name="{{ expense.description }}" data-delete-url="{% url 'invoicemanager:delete_invoice_expense' invoice.id expense.id %}">Delete</button>
+						</td>
+					</tr>
+					{% endfor %}
+					<tr>
+						<td><input type="text" name="description" class="form-control"></td>
+						<td>
+							<div class="input-group"><span class="input-group-addon">HUF</span><input type="text" name="cost" class="form-control" placeholder="0.00"></div>
+						</td>
+						<td><input type="text" name="qty" class="form-control"></td>
+						<td>&nbsp;</td>
+						<td class="text-right">
+							<input type="submit" class="btn btn-xs btn-primary" value="Hozzaadas">
+						</td>
+					</tr>
+				</table>
+				<div class="text-right">
+					<strong>Total: {{ invoice.total_expenses }} HUF </strong>
+				</div>
+		</form>
+	</div>
+</div>
+</div>
+
+
+<div class="well text-right">
+	<strong> Szamla netto total: {{ invoice.total }} HUF </strong>
+</div>
+
+
+
+
+<!-- Delete confirmation modal -->
+<div class="modal fade" id="confirmdelete" role="dialog">
+	<div class="modal-dialog">
+		<div class="modal-content">
+			<div class="modal-header">
+				<h4 class="modal-title">Jovahagyas</h4>
+			</div>
+			<div class="modal-body">
+
+			</div>
+			<div class="modal-footer">
+				<button type="button" class="btn btn-default" data-dismiss="modal">No</button>
+				<a href="#" class="btn btn-danger">Yes</a>
+			</div>
+		</div>
+	</div>
+</div>
+
+<script>
+	$(document).ready(function() {
+		$('#confirmdelete').on('show.bs.modal', function(e) {
+			var name = $(e.relatedTarget).data('object-name');
+			var url = $(e.relatedTarget).data('delete-url');
+			$('#confirmdelete .modal-body').text("Are you sure you want to delete " + name + "?");
+			$('#confirmdelete .modal-footer a').attr('href', url);
+		});
+	});
+</script>
+<!-- END delete confirmation modal -->
+
+
+
+{% if confirm_update %}
+<!-- Update success modal -->
+<div class="modal fade" id="updateconfirm" role="dialog">
+    <div class="modal-dialog">
+
+      <!-- Modal content-->
+      <div class="modal-content">
+        <div class="modal-body">
+			<h4>Valtozasok mentve!</h4>
+        </div>
+        <div class="modal-footer">
+			<a href="#" data-dismiss="modal" class="btn btn-primary">Rendben</a>
+        </div>
+      </div>
+    </div>
+</div>
+
+<!-- Trigger success confirmation modal -->
+<script>
+$(document).ready(function(){
+	$("#updateconfirm").modal();
+});
+</script>
+<!-- End success confirmation modal -->
+{% endif %}
+
+<!-- End display invoice -->
+
+{% else %}
+<!-- Display invoice error -->
+
+<div class="alert alert-warning">Szamla szama/azonositoja nem talalhato!</div>
+
+<!-- End display invoice error -->
+{% endif %}
+
+{% endblock %}

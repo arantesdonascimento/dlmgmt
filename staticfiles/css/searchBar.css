@@ -1,0 +1,39 @@
+@import url(https://fonts.googleapis.com/css?family=Open+Sans);
+
+
+.search {
+  width: 100%;
+  position: relative;
+  display: flex;
+}
+
+form.search {
+  width: 60%;
+  margin: auto;
+}
+
+.search input {
+  width: 400px;
+  border: 1px solid #000000;
+  padding: 5px;
+  outline: none;
+  color: #000000;
+  text-align: center;
+}
+
+.searchTerm:focus{
+  color: #00B4CC;
+}
+
+.searchButton {
+  width: 55px;
+  /* height: 40px; */
+  border: 1px solid #000000;
+  background: #000000;
+  text-align: center;
+  color: yellow !important;
+  cursor: pointer;
+  font-size: 20px;
+  border-radius: 0 0px 0px 0;
+  display: block;
+}

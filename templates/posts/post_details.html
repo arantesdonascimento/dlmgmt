@@ -1,0 +1,247 @@
+{% extends 'base.html' %}
+
+{% block title %}Details{% endblock %}
+
+
+
+{% block content %}
+
+<div class="container">
+    <!-- postDetails -->
+    <div class="postDetails bg-white pb-5 px-3">
+        <br><br><br><br>
+
+        {% include 'posts/messages_display.html' %}
+
+        <h3 style="color: blue; font-weight: bold"> Az eppen aktualis feladat </h3>
+
+        <div class="postDetails-header">
+            Ugyfel:
+            <h1 class="display-6">{{ instance.customer }}</h1>
+        </div>
+
+        <div class="row">
+            <div class="col-xs-12 col-md-4 mb-3">
+                <ul class="list">
+                    <li class="d-flex justify-content-between text-info">
+                            Munkatars: <b>{{ instance.user.profile_name }}</b>
+                    </li>
+                    <li class="d-flex justify-content-between">
+                        <strong>Feladatkor/Kategoria: </strong>
+                        <span>{{ instance.category }}</span>
+                    </li>
+                    <li class="d-flex justify-content-between">
+                        <strong>Tevekenyseg/A feladat: </strong>
+                        <span>{{ instance.task }}</span>
+                    </li>
+                    <li class="d-flex justify-content-between">
+                        <strong>Mikori feladat/Published: </strong>
+                        <span>{{ instance.published }}</span>
+                    </li>
+                    <li class="d-flex justify-content-between">
+                        <strong>Letrehozva/Created: </strong>
+                        <span>{{ instance.created }}</span>
+                    </li>
+                    <li class="d-flex justify-content-between">
+                        <strong>Lejarat/Hatarido/endtime: </strong>
+                        <span>{{ instance.end_time }}</span>
+                    </li>
+                </ul>
+            </div>
+
+            <div class="col-xs-12 col-md-4 mb-3">
+                <ul class="list">
+                    <li class="d-flex justify-content-between">
+                        <strong>Kezdes/Created?: </strong>
+                        <span>{{ instance.created }}</span>
+                    </li>
+                    <li class="d-flex justify-content-between">
+                        <strong>Status: </strong>
+                        <span>{{ instance.status }}</span>
+                    </li>
+                    <li class="d-flex justify-content-between">
+                        <strong>Lejaratig: </strong>
+                        <span>{{ instance.end_time|timeuntil }}</span>
+                    </li>
+                    <li class="d-flex justify-content-between">
+                        {% if instance.completed %}
+                            <strong>LEZARVA/Updated: </strong>
+                            <span>{{ instance.updated }}</span>
+                        {% else %}
+                            <strong>LEZARVA/Befejezes/Updated: </strong>
+                            <span>fuggoben</span>
+                        {% endif %}
+                    </li>
+                    <li class="d-flex justify-content-between">
+                        <strong>Munkaido: </strong>
+                        <span>{{ instance.created|timesince:instance.updated }}</span>
+                    </li>
+                    <li class="d-flex justify-content-between">
+                        <strong>Logas ideje: </strong>
+                        <span>{{ instance.created|timesince:instance.updated }}</span>
+                    </li>
+                    <li class="d-flex justify-content-between">
+                        <strong>Utolso frissites ideje: </strong>
+                        <span>{{ instance.updated }}</span>
+                    </li>
+                </ul>
+            </div>
+            
+            <div class="col-xs-12 col-md-4 mb-3">
+                <div class="postDetails-text">
+                    <strong>Leiras:</strong>
+                    {{ instance.content|linebreaks }}
+                </div>
+            </div>
+        </div>
+    </div>
+    <!-- postDetails -->
+
+    {% if request.user.username == instance.user.user.username %}
+        <div class="row update_edit">
+            <div class="col-sx-12 col-md-2">
+                <a class="btn btn-dark btn-block text-white" href="#" type="button">Feladat indul</a>
+            </div>
+            <div class="col-sx-12 col-md-2">
+                                    {% if instance.completed %}
+                                        <a class="btn disabled btn-dark btn-block" href="{% url 'update' instance.id %}" type="button">Szerkesztes</a>
+                                    {% else %}
+                                        <a class="btn btn-dark btn-block" href="{% url 'update' instance.id %}" type="button">Szerkesztes</a>
+                                    {% endif %}
+            </div>
+            <div class="col-sx-12 col-md-2">
+                <a class="btn btn-dark btn-block text-white" href="#" type="button">Valami</a>
+            </div>
+            <div class="col-sx-12 col-md-2">
+                                    {% if instance.completed %}
+                                        <!-- <a href="{% url 'post-pending' instance.id %}" class="btn btn-block btn-success" role="button">
+                                            <i class="fas fa-check-circle"></i>LEZARVA
+                                        </a> -->
+                                        <a href="#" class="btn btn-block btn-success" role="button">
+                                            <i class="fas fa-check-circle"></i>LEZARVA
+                                        </a>
+                                    {% else %}
+                                        <a href="{% url 'post-completed' instance.id %}" class="btn btn-block btn-danger" role="button">
+                                            <i class="fas fa-circle"></i>LEZARAS
+                                        </a>
+                                    {% endif %}
+            </div>
+            <div class="col-sx-12 col-md-2">
+                <a class="btn btn-warning btn-block text-white" href="#" type="button">Szunet</a>
+            </div>
+            <div class="col-sx-12 col-md-2">
+                <a class="btn disabled btn-dark btn-block text-white" href="{% url 'delete' instance.id %}" type="button">Delete</a>
+            </div>
+        </div>
+    {% endif %}
+</div>
+
+<br><br>
+
+<div class="container">
+    <!-- about you -->
+    <div class="about bg-white">
+        <div class="about-header">
+            <h1 class="display-6 text-left text-secondary pt-3">Eddigi feladataid</h1>
+        </div>
+        <hr>
+
+        <div class="article-list bg-dark">
+                            <ul class="list-group mb-4">
+                                {% for post in posts %}
+                                    {% if post.completed %}
+                                        <li>
+                                            <a href="#" class="text-secondary">
+                                                {{ post.published|date:"Y M d" }} : {{ post.customer }} : {{ post.task }} : LEZARVA
+                                            </a>
+                                        </li>
+                                    {% else %}
+                                        <li>
+                                            <a href="{% url 'details' post.id %}">
+                                                {{ post.published|date:"Y M d" }} : {{ post.customer }} : {{ post.task }}
+                                            </a>
+                                        </li>
+                                    {% endif %}
+                                {% endfor %}
+                            </ul>
+                        </div>
+    </div>
+    <!-- about you -->
+</div>
+
+<br><br>
+
+<div class="container">
+    <!-- comments -->
+    <div class="comments-container mt-4 p-3">
+        <h2 class="display-6">Comments</h2>
+        <hr>
+
+        <form method="POST" action="">
+            {% csrf_token %}
+            {{ comment_form.as_p }}
+            <input type='submit' value='Post comment' class='btn btn-dark mb-4'>
+        </form>
+        
+        <ul id="comments-list" class="comments-list p-0">
+            {% for comment in comments %}
+                <li>
+                                <div class="comment-main-level">
+                                    <!-- Avatar -->
+                                    <div class="comment-avatar"><img src="images/t1.jpg" alt=""></div>
+                                    <!-- Contenedor del Comentario -->
+                                    <div class="comment-box mb-3">
+                                        <div class="comment-head">
+                                            <h6 class="comment-name by-author"><a href="">{{ comment.name }}</a></h6>
+                                        </div>
+                                        <div class="comment-content">
+                                            <p>{{ comment.leave_a_message }}</p>
+                                            <button data-toggle="collapse" data-target="#reply">Reply</button>
+                                            <button class="px-2">Edit</button>
+                                            <button class="text-danger"><a href="{% url 'comment_delete' comment.id instance.id %}">Delete</a></button>
+
+                                            <span class="arrow" data-toggle="collapse" data-target="#hide"><i class="fa fa-angle-down right"></i></span>
+                                        </div>
+
+                                        <form class="collapse bg-white p-3" id="reply"  method="POST">
+                                            {% csrf_token %}
+                                            {{ comment_form.as_p }}
+                                            <input type='hidden' name="parent_id" value='{{ comment.id }}' class='btn btn-dark mb-4'>
+                                            <input type="submit" value="Reply" class="btn btn-dark mb-4">
+                                        </form>
+                                    </div>
+                                </div>
+                                <!-- Respuestas de los comentarios -->
+
+                                <ul class="comments-list reply-list collapse" id="hide">
+                                    {% for child_comment in comment.children %}
+                                        <li>
+                                            <!-- Avatar -->
+                                            <div class="comment-avatar"><img src="images/t2.jpg" alt=""></div>
+                                            <!-- Contenedor del Comentario -->
+                                            <div class="comment-box">
+                                                <div class="comment-head">
+                                                    <h6 class="comment-name"><a href="">{{ child_comment.name }}</a></h6>
+                                                </div>
+                                                <div class="comment-content">
+                                                    <p>{{ child_comment.leave_a_message }}</p>
+                                                    <button>Relpy</button>
+                                                    <button class="px-2">Edit</button>
+                                                    <button class="text-danger"><a href="{% url 'comment_delete' child_comment.id instance.id %}">Delete</a></button>
+
+                                                </div>
+                                            </div>
+                                        </li>
+                                    {% endfor %}
+                                </ul>
+                </li>
+            {% endfor %}
+        </ul>
+    </div>
+    <!-- comments -->
+</div>
+
+<br><br>
+
+
+{% endblock %}

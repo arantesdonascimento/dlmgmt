@@ -1,0 +1,139 @@
+        <div class="container">
+            <div class="row">
+                <!-- Articles -->
+                <div class="col-sm-12 col-md-12">
+                    <h1 class="text-dark mt-5">Osszes tevekenyseg</h1>
+                    <!-- <div class="article pb-1"> -->
+                        <h6>Export table</h6>
+                        <!-- <i class="fas fa-level-down-alt"></i> -->
+
+                        <!-- <table id="table_id" class="display nowrap table table-responsive table-hover mb-5"
+                                style="background-color: dark-gray; opacity: 1.0; border: none;"> -->
+                        <table id="table_id" class="table table-responsive table-hover mb-5"
+                                style="background-color: dark-gray; opacity: 1.0; border: none;">
+                            <thead class="thead">
+                                <tr>
+                                    <th class="text-center"><h6><b>Tevekenyseg</b></h6></th>
+                                    <th class="text-center"><h6><b>Ugyfel</b></h6></th>
+                                    <th class="text-center"><h6><b>Munkatars</b></h6></th>
+                                    <th class="text-center"><h6><b>Letrehozva</b></h6></th>
+                                    <th class="text-center"><h6><b>Hatarido</b></h6></th>
+                                    <!-- <th class="text-center"><h6><b>Lejaratig</b></h6></th> -->
+                                    <!-- <th class="text-center"><h6><b>Kezdes</b></h6></th> -->
+                                    <th class="text-center"><h6><b>Feladatkor</b></h6></th>
+                                    <!-- <th class="text-center"><h6><b>Tevekenyseg</b></h6></th> -->
+                                    <th class="text-center"><h6><b>Kezdes</b></h6></th>
+                                    <th class="text-center"><h6><b>Befejezes</b></h6></th>
+                                    <th class="text-center"><h6><b>Lejarat</b></h6></th>
+                                    <th class="text-center"><h6><b>Statusz</b></h6></th>
+                                    <th class="text-center"><h6><b>Actions</b></h6></th>
+                                    <th class="text-center"><h6><b>Munkaido</b></h6></th>
+                                    <th class="text-center"><h6><b>Duration</b></h6></th>
+                                    <th class="text-center"><h6><b>Time Left</b></h6></th>
+                                </tr>
+                            </thead>
+
+                            <tbody>
+                                {% for obj in posts %}
+                                <tr>
+                                    <td class="text-center">
+                                        {% if obj.completed %}
+                                            <strike>{{ obj.task }}</strike>
+                                        {% else %}
+                                            <a href="{% url 'details' obj.id %}">
+                                                {{ obj.task }}
+                                            </a>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-center">
+                                        <a href="{% url 'details' obj.customer.id %}">
+                                            {{ obj.customer }}
+                                        </a>
+                                    </td>
+                                    
+                                    <td class="text-center">
+                                        <a href="{% url 'profile-detail' obj.user.id %}">
+                                            {{ obj.user.profile_name }}
+                                        </a>
+                                    </td>
+                                    <td class="text-center">
+                                        {{ obj.published|date:"Y M d" }}
+                                    </td>
+                                    <td class="text-center">
+                                        {{ obj.end_time|date:"Y M d" }}
+                                    </td>
+                                    <!-- <td class="text-center">
+                                        {% if obj.completed %}
+                                            <strike>{{ obj.due }}</strike>
+                                        {% else %}
+                                            {{ obj.created|timeuntil }}
+                                        {% endif %}
+                                    </td> -->
+                                    <!-- <td class="text-center">
+                                        {{ obj.created|date:'Y M d H:i:s' }}
+                                    </td> -->
+                                    <td class="text-center">
+                                        <a href="{% url 'all-posts' obj.category.id %}">
+                                            {{ obj.category }}
+                                        </a>
+                                    </td>
+                                    <td class="text-center">
+                                        {{ obj.created|date:'Y M d H:i:s' }}
+                                    </td>
+                                    <td class="text-center">
+                                        {% if obj.completed %}
+                                            {{ obj.completed_date|date:'Y M d H:i:s' }}
+                                        {% else %}
+                                            <p style="color: red;">fuggoben</p>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-center">
+                                        {{ obj.end_time|timeuntil }}
+                                    </td>
+                                    <td class="text-center">
+                                        {{ obj.status }}
+                                        {% if obj.completed %}
+                                            <a href="{% url 'post-pending' obj.id %}" class="btn btn-success btn-sm" role="button">
+                                                <i class="fas fa-check-circle"></i>LEZARVA
+                                            </a>
+                                        {% else %}
+                                            <a href="{% url 'post-completed' obj.id %}" class="btn btn-danger btn-sm" role="button">
+                                                <i class="fas fa-circle"></i>LEZARAS
+                                            </a>
+                                        {% endif %}
+                                    </td>
+                                    <td class="text-center">
+                                        <a href="{% url 'details' obj.id %}" class="btn btn-dark btn-sm" role="button">
+                                            <i class="fas fa-eye"></i>RESZLETEK
+                                        </a>
+                                        <a href="" class="btn btn-dark btn-sm" role="button">
+                                            <i class="fas fa-edit"></i>SZERKESZT
+                                        </a>
+                                        <a href="{% url 'delete' obj.id %}" class="btn btn-dark btn-sm" role="button">
+                                            <!-- <i class="fas fa-minus-circle"></i> -->
+                                            DELETE
+                                        </a>
+                                    </td>
+                                    <td class="text-center">
+                                        {{ obj.created|timesince:obj.completed_date }}
+                                    </td>
+                                    <td class="text-center">
+                                        {{ obj.total_duration }}
+                                    </td>
+                                    <td class="text-center">
+                                        <span class="btn btn-dark btn-sm" 
+                                                id="time-left" 
+                                                data-countdown="{{ obj.format_time_left }}">
+                                        </span>
+                                    </td>
+                                </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                        <!-- </table> -->
+                    </div>
+                </div>
+                <!-- Articles -->
+            </div>
+
+

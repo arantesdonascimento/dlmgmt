@@ -1,0 +1,74 @@
+{% extends 'base.html' %}
+
+{% block title %}Munkatarsak{% endblock %}
+
+{% block content %}
+
+    <!-- <div class="post gradient pt-5"> -->
+        <div class="container">
+            <div class="row">
+                <div class="col-xs-4 col-md-4 mb-3">
+                <br><br><br><br>
+                    <div class="about bg-dark text-center">
+                        <div class="about-header">
+                            <h2 class="display-6 text-warning pt-3">Munkatarsak</h2>
+                        </div>
+                        <div class="article-list px-1">
+                            <ul class="list-group mb-4 ">
+                                {% for authors in all_authors %}
+                                    {% if authors.profile.post.all %}
+                                        <li>
+                                            <a href="{% url 'profile-detail' authors.profile.id %}">
+                                                {{ authors.first_name }} {{ authors.last_name }} : 
+                                                {{ authors.username }}
+                                            </a>
+                                        </li>
+                                    {% endif %}
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xs-8 col-md-8 mb-3">
+                    <br><br><br><br>
+                    <div class="about-header bg-info">
+                        <h2 class="display-6 text-warning pt-3">Informacio</h2>
+                        {{ all_authors }}
+                    </div>
+                    <br/>
+
+                    <div class="row">
+                        <div class="col-xs-12 col-md-5 mb-3">
+                            <b> Munkatarsak </b><br/>
+                            {% for a in all_authors %}
+                                <li>
+                                    <a href="{% url 'profile-detail' a.profile.id %}" style="font-weight: bold">
+                                        {{ a.first_name }} {{ a.last_name }}
+                                    </a>
+                                </li>
+                                {{ a }}<br/>
+                            {% endfor %}
+                        </div>
+
+                        <div class="col-xs-12 col-md-7 mb-3 bg-light">
+                            <b> munkatars | tevekenyseg</b> | 
+                            osszesen <b>{{ posts_count }}</b>
+                            <br/>
+                            {% for ap in aut_posts %}
+                                <li>
+                                    {{ ap.author }} | 
+                                    <a href="{% url 'details' ap.id %}" style="font-weight: bold">
+                                        {{ ap }}
+                                    </a> | 
+                                    {{ ap }}
+                                </li>
+                            {% endfor %}
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+
+{% endblock %}

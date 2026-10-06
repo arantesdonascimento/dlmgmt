@@ -1,0 +1,61 @@
+{% extends 'base.html' %}
+
+{% block title %}Feladatkorok{% endblock %}
+
+{% block content %}
+
+    <!-- <div class="post gradient pt-5"> -->
+        <!-- <div class="container">
+            <div class="row">
+                <div class="col-xs-4 col-md-4 mb-3">
+                    <br><br><br><br>
+                    <div class="about bg-dark text-center">
+                        <div class="about-header">
+                            <h2 class="display-6 text-warning pt-3">Kategoriak / Feladatkorok</h2>
+                        </div>
+                        <div class="article-list px-1">
+                            <ul class="list-group mb-4 ">
+                                {% for category in all_categories %}
+                                    <li><a href="{% url 'all-posts' category.id %}" style="font-weight: bold">{{ category.category_name }}</a></li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="col-xs-8 col-md-8 mb-3">
+                    <br><br><br><br>
+                    <div class="about-header bg-info">
+                        <h2 class="display-6 text-warning pt-3">Informacio</h2>
+                        {{ all_categories }}
+                    </div>
+                    <br/>-->
+
+                    <b> Osszes kategoria </b><br/>
+                    {% for item in all_categories %}
+                        <li>
+                            <a href="{% url 'cat-posts' item.id %}" style="font-weight: bold">
+                                {{ item }}
+                            </a>
+                        </li>
+                        {{ item }}<br/>
+                    {% endfor %}
+
+                    <b> posts/kategoria </b><br/>
+                    {% for cp in cat_posts %}
+                        <li>
+                            <a href="{% url 'details' cp.id %}" style="font-weight: bold">
+                                {{ cp }}
+                            </a>
+                        </li>
+                        {{ cp }}<br/>
+                    {% endfor %}
+
+                </div>
+
+            </div>
+        </div>
+    <!-- </div> -->
+{% endblock %}
+
+

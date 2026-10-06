@@ -1,0 +1,57 @@
+{% extends 'base.html' %}
+
+{% block title %}Tevekenysegek{% endblock %}
+
+{% block content %}
+    <!-- <div class="post gradient pt-5"> -->
+        <div class="container">
+            <div class="row">
+                <div class="col-xs-4 col-md-4 mb-3">
+                    <br><br><br><br>
+                    <div class="about bg-dark text-left">
+                        <div class="about-header">
+                            <h2 class="display-6 text-warning pt-3">Tevekenysegek</h2>
+                        </div><hr>
+                        <div class="article-list px-1">
+                            <ul class="list-group mb-4 ">
+                                {% for posts in posts_all %}
+                                    <li>
+                                        <a href="{% url 'details' posts.id %}">
+                                            {{ posts.published|date:"Y M d" }} : {{ posts.task }} : 
+                                            {{ posts.user.profile_name }}
+                                        </a>
+                                    </li>
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                </div>
+ 
+                <div class="col-xs-8 col-md-8 mb-3">
+                    <br><br><br><br>
+                    <div class="about-header bg-info">
+                        <h2 class="display-6 text-warning pt-3">Informacio</h2>
+                        {{ posts_all }}
+                    </div>
+                    <br/>
+
+                    <b> Osszes tevekenyseg </b><br/>
+                    {% for item in posts_all %}
+                        <li>
+                            <a href="{% url 'details' item.id %}" style="font-weight: bold">
+                                {{ item }}
+                            </a>
+                        </li>
+                        {{ item.published|date:"Y M d" }} | {{ item.category.category_name }} | 
+                        {{ item.user.profile_name }}<br/>
+                    {% endfor %}
+                    </div>
+                </div>
+
+            </div>
+        </div>
+    <!-- </div> -->
+
+    {#  {% include 'posts/posts_list_table.html' %}  #}
+
+{% endblock %}

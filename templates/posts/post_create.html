@@ -1,0 +1,127 @@
+{% extends 'base.html' %}
+
+{% block title %}Uj Feladat{% endblock %}
+
+{% block content %}
+
+<div class="container">
+    <!-- postDetails -->
+    <div class="row">
+        <div class="col-xs-12 col-md-7">
+            <div class="postDetails bg-white">
+                <br><br><br><br>
+                <h1 class="display-6 text-center pt-3">Uj feladat rogzitese</h1>
+                <hr>
+                
+                        <!-- <form class="form" method="post" enctype="multipart/form-data"> -->
+                        <form class="form" method="post">
+                            {% csrf_token %}
+
+                            <!-- <div class="form-group">
+                                <label for=""><b>Ugyfel</b></label>
+                                    {{ form.company }}
+                            </div> -->
+
+                            <div class="form-group">
+                                <label for=""><b>Ugyfel/Customer</b></label>
+                                    {{ form.customer }}
+                            </div>
+
+                            <div class="row">
+                                <div class="col-xs-12 col-md-6">
+                                    <div class="form-group">
+                                        <label for=""><b>Feladatkor/Kategoria</b></label>
+                                        {{ form.category }}
+                                    </div>
+                                    <div class="form-group">
+                                        <label for=""><b>Mikori a feladat?/Publish</b></label>
+                                        {{ form.published }}
+                                    </div>
+                                </div>
+
+                                <div class="col-xs-12 col-md-6">
+                                    <div class="form-group">
+                                        <label for=""><b>Az elvegzendo feladat</b></label>
+                                        {{ form.task }}
+                                    </div>
+                                    <div class="form-group">
+                                        <label for=""><b>Lejarat/Hatarido/endtime</b></label>
+                                        {{ form.end_time }}
+                                    </div>
+                                </div>
+                            </div>
+
+                            <div class="form-group">
+                                <label for=""><b>Leiras</b></label>
+                                {{ form.content }}
+                            </div>
+                            <div class="form-group">
+                                <label for=""><b>Status</b></label>
+                                {{ form.status }}
+                            </div>
+
+                            <button type="submit" class="btn btn-danger my-4">FELADAT LETREHOZASA</button>
+                            
+                            <!-- <div class="form-group">
+                                <label>Upload Image</label>
+                                <div class="input-group">
+                                    {{ form.image }}
+                                </div>
+                            </div> -->
+                        </form>
+                        <hr>
+            </div>
+        </div>
+
+        <div class="col-xs-12 col-md-5">
+            <br><br><br><br>
+
+            <!-- <div class="container bg-warning">
+                <br>
+                <p>
+                    <b>Osszes feladat/tevekenyseg megnevezes szerint : </b>
+                    <br/>
+                    {% for t in titles %}
+                    <a href="#" class="text-primary">
+                        {# {{ obj.task }} | #}
+                        {{ t }} | 
+                        {# {{ t.task_name }} |  #}
+                    </a>
+                    {% endfor %}
+                </p>
+                <br>
+            </div> -->
+
+                <!-- about you -->
+                    <div class="about bg-white">
+                        <div class="about-header">
+                            <h1 class="display-6 text-center text-secondary pt-3">Eddigi feladataid</h1>
+                        </div>
+                        <hr>
+                        <div class="article-list bg-dark">
+                            <ul class="list-group mb-4 p-0">
+                                {% for post in posts %}
+                                    {% if post.completed %}
+                                        <li>
+                                            <a href="#" class="text-secondary">
+                                                {{ post.published|date:"Y M d" }} : {{ post.customer }} : {{ post.task }} : LEZARVA
+                                            </a>
+                                        </li>
+                                    {% else %}
+                                        <li>
+                                            <a href="{% url 'details' post.id %}" >
+                                                {{ post.published|date:"Y M d" }} : {{ post.customer }} : {{ post.task }}
+                                            </a>
+                                        </li>
+                                    {% endif %}
+                                {% endfor %}
+                            </ul>
+                        </div>
+                    </div>
+                <!-- about you -->
+            </div>
+
+    </div>
+    <!-- postDetails -->
+</div>
+{% endblock %}

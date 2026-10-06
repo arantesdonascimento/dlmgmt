@@ -1,0 +1,42 @@
+{% extends 'invoice/base.html' %}
+
+{% block content %}
+
+{% if error_message %}
+<div class="alert alert-danger">{{ error_message }}</div>
+{% endif %}
+
+{% if customer_list %}
+
+<form method="POST" action="{% url 'invoicemanager:new_invoice' %}" name="customer" class="form-horizontal">
+	{% csrf_token %}
+	<div class="container">
+		<h3><strong>Ugyfel kivalasztasa</strong></h3>
+		<br>
+
+			<div class="form-group">
+				<label class="col-sm-3 control-label">Ugyfel:</label>
+				<div class="col-sm-6">
+					<select class="form-control" name="customer_id">
+						<option value="None">-- Valasszon --</option>
+						{% for customer in customer_list %}
+						<option value="{{ customer.id }}">{{ customer.name }}</option>
+						{% endfor %}
+					</select>
+				</div>
+			</div>
+
+		<div class="form-group" style="float: right;">
+			<a href="{% url 'invoicemanager:new_customer' %}" class="btn btn-warning">Uj Ugyfel hozzaadasa</a>
+			<input type="submit" value="Szamla letrehozasa" class="btn btn-primary">
+		</div>
+	</div>
+</form>
+
+{% else %}
+
+<div class="alert alert-danger">No customers!</div>
+
+{% endif %}
+
+{% endblock %}
